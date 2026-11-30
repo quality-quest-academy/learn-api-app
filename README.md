@@ -72,6 +72,30 @@ For more details, see [backend/SWAGGER.md](backend/SWAGGER.md)
 
 ---
 
+## 🧪 End-to-end tests
+
+Install Chromium once with `npx playwright install chromium`, then run
+`npm run test:e2e`. By default, tests target `https://app.qualityquest.academy`.
+
+Set `BASE_URL` to choose another frontend. API checks and role cleanup use the
+same origin unless `API_BASE_URL` is set. For the local development setup, start
+the app with `npm run dev`, then run in PowerShell:
+
+```powershell
+$env:BASE_URL = 'http://localhost:5173'
+$env:API_BASE_URL = 'http://localhost:5000'
+npm run test:e2e
+```
+
+`API_BASE_URL` configures test-side API requests only; frontend API configuration
+is unchanged. For a backend serving the frontend build, set `BASE_URL` to the
+backend URL and leave `API_BASE_URL` unset.
+
+Tests create real data. Roles are cleaned up after each role test; users remain.
+Selectors live in `tests/e2e/locators.ts` as locator-only functions, without page objects.
+
+---
+
 ## 📁 Project Structure
 
 ```

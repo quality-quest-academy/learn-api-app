@@ -1,1 +1,5 @@
 node_modules
+playwright-report/
+playwright-results/
+opencode.jsonc
+test-results/
