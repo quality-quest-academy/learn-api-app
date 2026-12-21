@@ -529,7 +529,7 @@ app.delete('/api/roles/:id', (req, res) => {
 const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
 app.use(express.static(frontendDistPath));
 
-app.get('/produkt-dnia', (req, res) => {
+app.get('/product-of-the-day', (req, res) => {
   res.redirect(302, '/products/13');
 });
 

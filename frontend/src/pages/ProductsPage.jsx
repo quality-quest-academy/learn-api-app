@@ -89,7 +89,7 @@ function ProductsPage() {
       </section>
 
       <a
-        href="/produkt-dnia"
+        href="/product-of-the-day"
         className="block rounded-xl border-2 border-primary-accent bg-primary-light p-6 shadow"
       >
         <span className="font-bold text-primary-brown">Produkt dnia</span>

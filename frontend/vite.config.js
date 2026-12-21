@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
-      '/produkt-dnia': 'http://localhost:5000',
+      '/product-of-the-day': 'http://localhost:5000',
     },
   },
 })

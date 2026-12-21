@@ -123,10 +123,22 @@ test('catalog puzzle changes only the outgoing filter and shows API results', as
   }
 });
 
-test('product details, redirect, title counter, and OpenAPI are available locally', async ({ page, request }) => {
-  const redirect = await request.get(`${frontend}/produkt-dnia`, { maxRedirects: 0 });
+test('product-of-the-day redirects to product 13 and fetches its API data', async ({ page, request }) => {
+  const redirect = await request.get(`${frontend}/product-of-the-day`, { maxRedirects: 0 });
   expect(redirect.status()).toBe(302);
   expect(redirect.headers().location).toBe('/products/13');
+
+  await page.goto('/products');
+  const productApi = page.waitForResponse((response) =>
+    response.url().endsWith('/api/products/13') && response.status() === 200,
+  );
+  const detailUrl = page.waitForURL('**/products/13');
+  await page.getByRole('link', { name: /Produkt dnia/ }).click();
+  await Promise.all([detailUrl, productApi]);
+  await expect(page.getByRole('heading', { name: 'Mysz bezprzewodowa' })).toBeVisible();
+});
+
+test('product details, title counter, and OpenAPI are available locally', async ({ page, request }) => {
   const productDocument = await request.get(`${frontend}/products/13`);
   expect(productDocument.status()).toBe(200);
   expect(productDocument.headers()['content-type']).toContain('text/html');
@@ -141,14 +153,6 @@ test('product details, redirect, title counter, and OpenAPI are available locall
   expect(spec.paths['/api/products/{id}'].get.responses['200'].content['application/json'].schema.$ref)
     .toBe('#/components/schemas/Product');
   expect(spec.paths['/api/products/{id}'].get.responses['404'].description).toBe('Product not found');
-
-  await page.goto('/products');
-  const productApi = page.waitForResponse((response) =>
-    response.url().endsWith('/api/products/13') && response.status() === 200,
-  );
-  const detailUrl = page.waitForURL('**/products/13');
-  await page.getByRole('link', { name: /Produkt dnia/ }).click();
-  await Promise.all([detailUrl, productApi]);
 
   await page.goto('/products/13');
   await expect(page.getByRole('heading', { name: 'Mysz bezprzewodowa' })).toBeVisible();

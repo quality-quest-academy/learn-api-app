@@ -49,7 +49,7 @@ The API includes **interactive Swagger documentation** for easy exploration and 
 - **Raw OpenAPI:** http://localhost:5000/openapi.json (also `/api-docs.json`)
 - **Products preview:** http://localhost:5173/products
 - **Product detail:** http://localhost:5173/products/13
-- **Product-of-the-day redirect:** http://localhost:5173/produkt-dnia
+- **Product-of-the-day redirect:** http://localhost:5173/product-of-the-day
 
 Features:
 - **Try It Out**: Test all endpoints directly from your browser
