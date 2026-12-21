@@ -8,6 +8,8 @@ When the backend server is running, you can access the interactive Swagger UI at
 
 **http://localhost:5000/api-docs**
 
+The same UI is also available at **http://localhost:5000/docs**.
+
 ## Features
 
 - **Interactive API Documentation**: Browse all available endpoints with detailed descriptions
@@ -45,6 +47,8 @@ When the backend server is running, you can access the interactive Swagger UI at
 The OpenAPI 3.0 specification is automatically generated from JSDoc comments in the code. To view the raw JSON specification, visit:
 
 **http://localhost:5000/api-docs.json**
+
+The raw document is also available at **http://localhost:5000/openapi.json**.
 
 ## Modifying Documentation
 

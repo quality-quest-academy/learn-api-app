@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: 'list',
   outputDir: 'playwright-results',
   use: {
-    baseURL: process.env.BASE_URL || 'https://app.qualityquest.academy',
+    baseURL: process.env.BASE_URL || 'http://localhost:5173',
     browserName: 'chromium',
     headless: true,
     screenshot: 'only-on-failure',

@@ -33,6 +33,12 @@ function Navbar() {
             >
               Roles
             </Link>
+            <Link
+              to="/products"
+              className="text-primary-light hover:bg-primary-accent hover:text-white px-4 py-2 rounded-md text-sm font-semibold transition-all duration-200"
+            >
+              Products
+            </Link>
           </div>
         </div>
       </div>

@@ -28,6 +28,7 @@ This starts both backend (port 5000) and frontend (port 5173).
 - **Tailwind CSS** for responsive, modern UI
 - **Vite** for fast development and building
 - **Form validation** with error handling
+- **Products catalog** with live API search, product detail pages and a title-length exercise
 
 ### Backend
 - **Express.js** RESTful API
@@ -44,7 +45,11 @@ This starts both backend (port 5000) and frontend (port 5173).
 
 The API includes **interactive Swagger documentation** for easy exploration and testing:
 
-**🌐 Swagger UI:** http://localhost:5000/api-docs
+- **Swagger UI:** http://localhost:5000/api-docs (also `/docs`)
+- **Raw OpenAPI:** http://localhost:5000/openapi.json (also `/api-docs.json`)
+- **Products preview:** http://localhost:5173/products
+- **Product detail:** http://localhost:5173/products/13
+- **Product-of-the-day redirect:** http://localhost:5173/produkt-dnia
 
 Features:
 - **Try It Out**: Test all endpoints directly from your browser
@@ -74,8 +79,9 @@ For more details, see [backend/SWAGGER.md](backend/SWAGGER.md)
 
 ## 🧪 End-to-end tests
 
-Install Chromium once with `npx playwright install chromium`, then run
-`npm run test:e2e`. By default, tests target `https://app.qualityquest.academy`.
+Install Chromium once with `npx playwright install chromium`, start the local app
+with `npm run dev`, then run `npm run test:e2e`. Tests default to the local Vite
+frontend at `http://localhost:5173`.
 
 Set `BASE_URL` to choose another frontend. API checks and role cleanup use the
 same origin unless `API_BASE_URL` is set. For the local development setup, start
