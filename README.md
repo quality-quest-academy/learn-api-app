@@ -48,7 +48,7 @@ The API includes **interactive Swagger documentation** for easy exploration and 
 - **Swagger UI:** http://localhost:5000/api-docs (also `/docs`)
 - **Raw OpenAPI:** http://localhost:5000/openapi.json (also `/api-docs.json`)
 - **Products preview:** http://localhost:5173/products
-- **Product detail:** http://localhost:5173/products/13
+- **Product detail:** http://localhost:5173/products/2
 - **Product-of-the-day redirect:** http://localhost:5173/product-of-the-day
 
 Features:

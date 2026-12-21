@@ -105,9 +105,9 @@ let roles = [
 ];
 
 const products = [
-  { id: 12, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
-  { id: 13, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
-  { id: 14, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } }
+  { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
+  { id: 2, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
+  { id: 3, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } }
 ];
 
 // Middleware
@@ -530,7 +530,7 @@ const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
 app.use(express.static(frontendDistPath));
 
 app.get('/product-of-the-day', (req, res) => {
-  res.redirect(302, '/products/13');
+  res.redirect(302, '/products/2');
 });
 
 // SPA fallback — must be after all API routes and Swagger

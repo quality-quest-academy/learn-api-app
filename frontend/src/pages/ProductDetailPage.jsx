@@ -43,7 +43,7 @@ function ProductDetailPage() {
           <li key={tag} className="rounded bg-primary-bg px-3 py-1">{tag}</li>
         ))}
       </ul>
-      {product.id === 13 && (
+      {product.id === 2 && (
         <section className="border-t border-primary-accent pt-5">
           <label htmlFor="practice-title" className="mb-2 block font-semibold">
             Ćwiczenie: długość tytułu

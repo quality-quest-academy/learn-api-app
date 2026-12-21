@@ -9,19 +9,19 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
   expect(allResponse.headers()['content-type']).toContain('application/json');
   const all = await allResponse.json();
   expect(all).toEqual([
-    { id: 12, title: 'Mysz przewodowa', price: 59 },
-    { id: 13, title: 'Mysz bezprzewodowa', price: 99 },
-    { id: 14, title: 'Klawiatura', price: 79 },
+    { id: 1, title: 'Mysz przewodowa', price: 59 },
+    { id: 2, title: 'Mysz bezprzewodowa', price: 99 },
+    { id: 3, title: 'Klawiatura', price: 79 },
   ]);
 
   for (const [query, ids] of [
-    ['string=mysz&price_to=80', [12]],
-    ['string=MYSZ', [12, 13]],
-    ['string=przew', [12, 13]],
-    ['price_to=80', [12, 14]],
-    ['string=mysz&price_to=98', [12]],
-    ['string=mysz&price_to=99', [12, 13]],
-    ['string=mysz&price_to=120', [12, 13]],
+    ['string=mysz&price_to=80', [1]],
+    ['string=MYSZ', [1, 2]],
+    ['string=przew', [1, 2]],
+    ['price_to=80', [1, 3]],
+    ['string=mysz&price_to=98', [1]],
+    ['string=mysz&price_to=99', [1, 2]],
+    ['string=mysz&price_to=120', [1, 2]],
   ] as const) {
     const response = await request.get(`${api}/api/products?${query}`);
     expect(response.status()).toBe(200);
@@ -33,9 +33,9 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
   expect(await badPrice.json()).toEqual({ message: 'price_to musi być liczbą' });
 
   for (const product of [
-    { id: 12, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
-    { id: 13, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
-    { id: 14, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } },
+    { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
+    { id: 2, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
+    { id: 3, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } },
   ]) {
     const response = await request.get(`${api}/api/products/${product.id}`);
     expect(response.status()).toBe(200);
@@ -49,7 +49,7 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
   const simulatedError = await request.get(`${api}/api/training/http/error`);
   expect(simulatedError.status()).toBe(500);
   expect(await simulatedError.json()).toEqual({ message: 'Simulated server error' });
-  expect((await request.get(`${api}/api/products/12`)).status()).toBe(200);
+  expect((await request.get(`${api}/api/products/1`)).status()).toBe(200);
 });
 
 test('catalog puzzle changes only the outgoing filter and shows API results', async ({ page }) => {
@@ -98,14 +98,14 @@ test('catalog puzzle changes only the outgoing filter and shows API results', as
   await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
   await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toBeVisible();
   await expect(results.getByRole('link', { name: /Klawiatura/ })).toBeVisible();
-  await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toHaveAttribute('href', '/products/12');
-  await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toHaveAttribute('href', '/products/13');
-  await expect(results.getByRole('link', { name: /Klawiatura/ })).toHaveAttribute('href', '/products/14');
+  await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toHaveAttribute('href', '/products/1');
+  await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toHaveAttribute('href', '/products/2');
+  await expect(results.getByRole('link', { name: /Klawiatura/ })).toHaveAttribute('href', '/products/3');
 
   for (const scenario of [
-    { mode: 'Zagadka', price: '98', ids: ['12'] },
-    { mode: 'Zwykły', price: '99', ids: ['12', '13'] },
-    { mode: 'Zwykły', price: '120', ids: ['12', '13'] },
+    { mode: 'Zagadka', price: '98', ids: ['1'] },
+    { mode: 'Zwykły', price: '99', ids: ['1', '2'] },
+    { mode: 'Zwykły', price: '120', ids: ['1', '2'] },
   ]) {
     await page.getByLabel('Szukana fraza').fill('mysz');
     await page.getByLabel('Cena do (zł)').fill(scenario.price);
@@ -118,28 +118,28 @@ test('catalog puzzle changes only the outgoing filter and shows API results', as
     await matchingResponse;
     await expect(results.getByRole('link')).toHaveCount(scenario.ids.length);
     for (const id of scenario.ids) {
-      await expect(results.getByRole('link', { name: id === '12' ? /Mysz przewodowa/ : /Mysz bezprzewodowa/ })).toBeVisible();
+      await expect(results.getByRole('link', { name: id === '1' ? /Mysz przewodowa/ : /Mysz bezprzewodowa/ })).toBeVisible();
     }
   }
 });
 
-test('product-of-the-day redirects to product 13 and fetches its API data', async ({ page, request }) => {
+test('product-of-the-day redirects to product 2 and fetches its API data', async ({ page, request }) => {
   const redirect = await request.get(`${frontend}/product-of-the-day`, { maxRedirects: 0 });
   expect(redirect.status()).toBe(302);
-  expect(redirect.headers().location).toBe('/products/13');
+  expect(redirect.headers().location).toBe('/products/2');
 
   await page.goto('/products');
   const productApi = page.waitForResponse((response) =>
-    response.url().endsWith('/api/products/13') && response.status() === 200,
+    response.url().endsWith('/api/products/2') && response.status() === 200,
   );
-  const detailUrl = page.waitForURL('**/products/13');
+  const detailUrl = page.waitForURL('**/products/2');
   await page.getByRole('link', { name: /Produkt dnia/ }).click();
   await Promise.all([detailUrl, productApi]);
   await expect(page.getByRole('heading', { name: 'Mysz bezprzewodowa' })).toBeVisible();
 });
 
 test('product details, title counter, and OpenAPI are available locally', async ({ page, request }) => {
-  const productDocument = await request.get(`${frontend}/products/13`);
+  const productDocument = await request.get(`${frontend}/products/2`);
   expect(productDocument.status()).toBe(200);
   expect(productDocument.headers()['content-type']).toContain('text/html');
 
@@ -154,7 +154,7 @@ test('product details, title counter, and OpenAPI are available locally', async 
     .toBe('#/components/schemas/Product');
   expect(spec.paths['/api/products/{id}'].get.responses['404'].description).toBe('Product not found');
 
-  await page.goto('/products/13');
+  await page.goto('/products/2');
   await expect(page.getByRole('heading', { name: 'Mysz bezprzewodowa' })).toBeVisible();
   await expect(page.getByText('99 zł')).toBeVisible();
   await expect(page.getByText('Marka: Fala')).toBeVisible();
@@ -163,11 +163,11 @@ test('product details, title counter, and OpenAPI are available locally', async 
     'Bluetooth',
     'biuro',
   ]);
-  for (const [id, title] of [[12, 'Mysz przewodowa'], [14, 'Klawiatura']] as const) {
+  for (const [id, title] of [[1, 'Mysz przewodowa'], [3, 'Klawiatura']] as const) {
     await page.goto(`/products/${id}`);
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   }
-  await page.goto('/products/13');
+  await page.goto('/products/2');
   const practice = page.getByLabel('Ćwiczenie: długość tytułu');
   const count = page.locator('output');
   for (const length of [0, 1, 59, 60, 61]) {
@@ -186,8 +186,8 @@ test('product details, title counter, and OpenAPI are available locally', async 
   await page.getByRole('button', { name: 'Try it out' }).click();
   const productId = page.locator('input[placeholder="id"]');
   for (const [id, status, title] of [
-    ['12', '200', 'Mysz przewodowa'],
-    ['13', '200', 'Mysz bezprzewodowa'],
+    ['1', '200', 'Mysz przewodowa'],
+    ['2', '200', 'Mysz bezprzewodowa'],
     ['999999999', '404', 'Product not found'],
   ]) {
     await productId.fill(id);
