@@ -24,11 +24,16 @@ This starts both backend (port 5000) and frontend (port 5173).
 
 ### Frontend
 - **React 18** with modern hooks (useState, useEffect)
-- **React Router** for SPA navigation (Home, Users, Roles pages)
+- **React Router** for SPA navigation (Home, Users, Roles, Products pages)
 - **Tailwind CSS** for responsive, modern UI
 - **Vite** for fast development and building
 - **Form validation** with error handling
-- **Products catalog** with live API search, product detail pages and a title-length exercise
+- **Products catalog** with ten sample products, live API search, product detail pages and a title-length exercise
+
+The Products UI is in English; product names and tags remain in Polish.
+Use **Show All** to load the full catalog. **Mode** defaults to **Normal**.
+The existing **Puzzle** behavior is unchanged: a visible limit of 80 sends
+`price_to=120` in Puzzle mode only.
 
 ### Backend
 - **Express.js** RESTful API
@@ -113,7 +118,7 @@ learn-api-app/
 │   ├── src/
 │   │   ├── App.jsx        # Main app component with routing
 │   │   ├── components/    # Reusable components (Layout, Navbar)
-│   │   └── pages/         # Page components (Home, Users, Roles)
+│   │   └── pages/         # Page components (Home, Users, Roles, Products)
 │   ├── index.html
 │   ├── package.json       # Frontend dependencies
 │   └── vite.config.js     # Vite configuration

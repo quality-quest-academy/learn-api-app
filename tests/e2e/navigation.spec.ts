@@ -19,6 +19,16 @@ test('header and home tiles navigate to their pages', async ({ page }) => {
   await expect(roles.heading).toBeVisible();
 
   await navigation.homeLink.click();
+  await navigation.productsLink.click();
+  await expect(page).toHaveURL(/\/products$/);
+  await expect(page.getByRole('heading', { name: 'Products', exact: true })).toBeVisible();
+
+  await navigation.homeLink.click();
+  await navigation.productsTile.click();
+  await expect(page).toHaveURL(/\/products$/);
+  await expect(page.getByRole('button', { name: 'Show All', exact: true })).toBeVisible();
+
+  await navigation.homeLink.click();
   await navigation.usersTile.click();
   await expect(page).toHaveURL(/\/users$/);
   await expect(users.heading).toBeVisible();

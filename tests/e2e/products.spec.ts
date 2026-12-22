@@ -8,11 +8,13 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
   expect(allResponse.status()).toBe(200);
   expect(allResponse.headers()['content-type']).toContain('application/json');
   const all = await allResponse.json();
-  expect(all).toEqual([
+  expect(all).toHaveLength(10);
+  expect(all.slice(0, 3)).toEqual([
     { id: 1, title: 'Mysz przewodowa', price: 59 },
     { id: 2, title: 'Mysz bezprzewodowa', price: 99 },
     { id: 3, title: 'Klawiatura', price: 79 },
   ]);
+  expect(all.map((product: { id: number }) => product.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
   for (const [query, ids] of [
     ['string=mysz&price_to=80', [1]],
@@ -36,6 +38,7 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
     { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
     { id: 2, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
     { id: 3, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } },
+    { id: 10, title: 'Hub USB', price: 89, tags: ['hub', 'USB'], brand: { name: 'Koral' } },
   ]) {
     const response = await request.get(`${api}/api/products/${product.id}`);
     expect(response.status()).toBe(200);
@@ -54,47 +57,49 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
 
 test('catalog puzzle changes only the outgoing filter and shows API results', async ({ page }) => {
   await page.goto('/products');
-  await page.getByLabel('Szukana fraza').fill('mysz');
-  await page.getByLabel('Cena do (zł)').fill('80');
-  await page.getByLabel('Tryb').selectOption({ label: 'Zagadka' });
+  await page.getByLabel('Search phrase').fill('mysz');
+  await page.getByLabel('Price up to (PLN)').fill('80');
+  await page.getByLabel('Mode').selectOption({ label: 'Puzzle' });
 
   const puzzleResponse = page.waitForResponse((response) =>
     response.url().includes('price_to=120') && response.status() === 200,
   );
-  await page.getByRole('button', { name: 'Szukaj', exact: true }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   const response = await puzzleResponse;
   expect(response.url()).toContain('string=mysz');
-  const results = page.getByRole('region', { name: 'Wyniki produktów' });
+  const results = page.getByRole('region', { name: 'Product results' });
   await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
   await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toBeVisible();
-  await expect(page.getByLabel('Cena do (zł)')).toHaveValue('80');
+  await expect(page.getByLabel('Price up to (PLN)')).toHaveValue('80');
 
   const repeatedSearch = page.waitForResponse((response) =>
     response.url().includes('price_to=120') && response.status() === 200,
   );
-  await page.getByRole('button', { name: 'Szukaj', exact: true }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await repeatedSearch;
 
-  await page.getByLabel('Tryb').selectOption({ label: 'Zwykły' });
+  await page.getByLabel('Mode').selectOption({ label: 'Normal' });
   const regularResponse = page.waitForResponse((res) =>
     res.url().includes('price_to=80') && res.status() === 200,
   );
-  await page.getByRole('button', { name: 'Szukaj', exact: true }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await regularResponse;
   await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
   await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toHaveCount(0);
 
-  await page.getByLabel('Tryb').selectOption({ label: 'Zagadka' });
+  await page.getByLabel('Mode').selectOption({ label: 'Puzzle' });
   await page.reload();
-  await expect(page.getByLabel('Tryb')).toHaveValue('Zwykły');
-  await page.getByLabel('Tryb').selectOption({ label: 'Zwykły' });
-  await page.getByLabel('Szukana fraza').fill('');
-  await page.getByLabel('Cena do (zł)').fill('');
+  await expect(page.getByLabel('Mode')).toHaveValue('Normal');
+  await page.getByLabel('Mode').selectOption({ label: 'Normal' });
+  await page.getByLabel('Search phrase').fill('');
+  await page.getByLabel('Price up to (PLN)').fill('');
   const allProductsResponse = page.waitForResponse((response) =>
     response.url().endsWith('/api/products') && response.status() === 200,
   );
-  await page.getByRole('button', { name: 'Pokaż wszystkie' }).click();
-  expect((await allProductsResponse).url()).toBe('http://localhost:5000/api/products');
+  await page.getByRole('button', { name: 'Show All' }).click();
+  expect((await allProductsResponse).url()).toBe(`${api}/api/products`);
+  await expect(results.getByRole('link')).toHaveCount(10);
+  await expect(results.getByRole('link', { name: /Hub USB/ })).toHaveAttribute('href', '/products/10');
   await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
   await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toBeVisible();
   await expect(results.getByRole('link', { name: /Klawiatura/ })).toBeVisible();
@@ -103,18 +108,18 @@ test('catalog puzzle changes only the outgoing filter and shows API results', as
   await expect(results.getByRole('link', { name: /Klawiatura/ })).toHaveAttribute('href', '/products/3');
 
   for (const scenario of [
-    { mode: 'Zagadka', price: '98', ids: ['1'] },
-    { mode: 'Zwykły', price: '99', ids: ['1', '2'] },
-    { mode: 'Zwykły', price: '120', ids: ['1', '2'] },
+    { mode: 'Puzzle', price: '98', ids: ['1'] },
+    { mode: 'Normal', price: '99', ids: ['1', '2'] },
+    { mode: 'Normal', price: '120', ids: ['1', '2'] },
   ]) {
-    await page.getByLabel('Szukana fraza').fill('mysz');
-    await page.getByLabel('Cena do (zł)').fill(scenario.price);
-    await page.getByLabel('Tryb').selectOption({ label: scenario.mode });
-    const sentPrice = scenario.mode === 'Zagadka' && scenario.price === '80' ? '120' : scenario.price;
+    await page.getByLabel('Search phrase').fill('mysz');
+    await page.getByLabel('Price up to (PLN)').fill(scenario.price);
+    await page.getByLabel('Mode').selectOption({ label: scenario.mode });
+    const sentPrice = scenario.mode === 'Puzzle' && scenario.price === '80' ? '120' : scenario.price;
     const matchingResponse = page.waitForResponse((res) =>
       res.url().includes(`price_to=${sentPrice}`) && res.status() === 200,
     );
-    await page.getByRole('button', { name: 'Szukaj', exact: true }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await matchingResponse;
     await expect(results.getByRole('link')).toHaveCount(scenario.ids.length);
     for (const id of scenario.ids) {
@@ -133,7 +138,7 @@ test('product-of-the-day redirects to product 2 and fetches its API data', async
     response.url().endsWith('/api/products/2') && response.status() === 200,
   );
   const detailUrl = page.waitForURL('**/products/2');
-  await page.getByRole('link', { name: /Produkt dnia/ }).click();
+  await page.getByRole('link', { name: /Product of the Day/ }).click();
   await Promise.all([detailUrl, productApi]);
   await expect(page.getByRole('heading', { name: 'Mysz bezprzewodowa' })).toBeVisible();
 });
@@ -157,18 +162,18 @@ test('product details, title counter, and OpenAPI are available locally', async 
   await page.goto('/products/2');
   await expect(page.getByRole('heading', { name: 'Mysz bezprzewodowa' })).toBeVisible();
   await expect(page.getByText('99 zł')).toBeVisible();
-  await expect(page.getByText('Marka: Fala')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Tagi' }).getByRole('listitem')).toHaveText([
+  await expect(page.getByText('Brand: Fala')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Tags' }).getByRole('listitem')).toHaveText([
     'mysz',
     'Bluetooth',
     'biuro',
   ]);
-  for (const [id, title] of [[1, 'Mysz przewodowa'], [3, 'Klawiatura']] as const) {
+  for (const [id, title] of [[1, 'Mysz przewodowa'], [3, 'Klawiatura'], [10, 'Hub USB']] as const) {
     await page.goto(`/products/${id}`);
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   }
   await page.goto('/products/2');
-  const practice = page.getByLabel('Ćwiczenie: długość tytułu');
+  const practice = page.getByLabel('Practice: title length');
   const count = page.locator('output');
   for (const length of [0, 1, 59, 60, 61]) {
     await practice.fill('x'.repeat(length));

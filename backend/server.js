@@ -107,7 +107,14 @@ let roles = [
 const products = [
   { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
   { id: 2, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
-  { id: 3, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } }
+  { id: 3, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } },
+  { id: 4, title: 'Monitor 24 cale', price: 649, tags: ['monitor', 'HDMI'], brand: { name: 'Koral' } },
+  { id: 5, title: 'Słuchawki nauszne', price: 149, tags: ['słuchawki', 'USB'], brand: { name: 'Fala' } },
+  { id: 6, title: 'Kamera internetowa', price: 199, tags: ['kamera', 'USB'], brand: { name: 'Koral' } },
+  { id: 7, title: 'Mikrofon USB', price: 249, tags: ['mikrofon', 'USB'], brand: { name: 'Fala' } },
+  { id: 8, title: 'Głośnik Bluetooth', price: 129, tags: ['głośnik', 'Bluetooth'], brand: { name: 'Fala' } },
+  { id: 9, title: 'Dysk zewnętrzny', price: 299, tags: ['dysk', 'USB'], brand: { name: 'Koral' } },
+  { id: 10, title: 'Hub USB', price: 89, tags: ['hub', 'USB'], brand: { name: 'Koral' } }
 ];
 
 // Middleware

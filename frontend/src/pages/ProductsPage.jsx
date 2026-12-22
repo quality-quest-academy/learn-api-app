@@ -8,7 +8,7 @@ const API_BASE_URL =
 function ProductsPage() {
   const [phrase, setPhrase] = useState('');
   const [priceLimit, setPriceLimit] = useState('');
-  const [mode, setMode] = useState('Zwykły');
+  const [mode, setMode] = useState('Normal');
   const [products, setProducts] = useState([]);
   const [error, setError] = useState('');
 
@@ -16,7 +16,7 @@ function ProductsPage() {
     const params = new URLSearchParams();
     if (!all && phrase) params.set('string', phrase);
     if (!all && priceLimit !== '') {
-      const requestLimit = mode === 'Zagadka' && priceLimit === '80' ? '120' : priceLimit;
+      const requestLimit = mode === 'Puzzle' && priceLimit === '80' ? '120' : priceLimit;
       params.set('price_to', requestLimit);
     }
 
@@ -25,7 +25,7 @@ function ProductsPage() {
       const response = await fetch(`${API_BASE_URL}/api/products${query ? `?${query}` : ''}`);
       const data = await response.json();
       if (!response.ok) {
-        setError(data.message || 'Request failed');
+        setError(response.status === 400 ? 'Price limit must be a number' : data.message || 'Request failed');
         setProducts([]);
         return;
       }
@@ -43,7 +43,7 @@ function ProductsPage() {
         <h1 className="text-4xl font-bold text-primary-brown mb-6">Products</h1>
         <div className="flex flex-wrap items-end gap-4">
           <label className="flex flex-col gap-2 font-semibold text-primary-brown">
-            Szukana fraza
+            Search phrase
             <input
               value={phrase}
               onChange={(event) => setPhrase(event.target.value)}
@@ -51,7 +51,7 @@ function ProductsPage() {
             />
           </label>
           <label className="flex flex-col gap-2 font-semibold text-primary-brown">
-            Cena do (zł)
+            Price up to (PLN)
             <input
               type="number"
               value={priceLimit}
@@ -60,15 +60,15 @@ function ProductsPage() {
             />
           </label>
           <label className="flex flex-col gap-2 font-semibold text-primary-brown">
-            Tryb
+            Mode
             <select
-              aria-label="Tryb"
+              aria-label="Mode"
               value={mode}
               onChange={(event) => setMode(event.target.value)}
               className="rounded border border-primary-accent bg-white px-3 py-2"
             >
-              <option>Zwykły</option>
-              <option>Zagadka</option>
+              <option>Normal</option>
+              <option>Puzzle</option>
             </select>
           </label>
           <button
@@ -76,14 +76,14 @@ function ProductsPage() {
             onClick={() => requestProducts()}
             className="rounded bg-primary-brown px-5 py-2 font-bold text-white"
           >
-            Szukaj
+            Search
           </button>
           <button
             type="button"
             onClick={() => requestProducts(true)}
             className="rounded border border-primary-brown px-5 py-2 font-bold text-primary-brown"
           >
-            Pokaż wszystkie
+            Show All
           </button>
         </div>
       </section>
@@ -92,12 +92,12 @@ function ProductsPage() {
         href="/product-of-the-day"
         className="block rounded-xl border-2 border-primary-accent bg-primary-light p-6 shadow"
       >
-        <span className="font-bold text-primary-brown">Produkt dnia</span>
+        <span className="font-bold text-primary-brown">Product of the Day</span>
         <span className="ml-3">Mysz bezprzewodowa — 99 zł</span>
       </a>
 
       {error && <p role="alert">{error}</p>}
-      <section aria-label="Wyniki produktów" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section aria-label="Product results" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((product) => (
           <Link
             key={product.id}

@@ -15,7 +15,7 @@ function HomePage() {
           This is your APP to learn simple REST API integration.        </p>
       </div>
       <div className="mt-8 pt-8 border-t-2 border-primary-bg">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Link 
             to="/users" 
             className="bg-white rounded-lg p-6 border border-primary-accent shadow-md hover:shadow-lg hover:border-primary-brown transition-all cursor-pointer"
@@ -29,6 +29,13 @@ function HomePage() {
           >
             <h3 className="text-xl font-semibold text-primary-brown mb-2">Roles</h3>
             <p className="text-primary-text text-sm">Configure role assignments</p>
+          </Link>
+          <Link
+            to="/products"
+            className="bg-white rounded-lg p-6 border border-primary-accent shadow-md hover:shadow-lg hover:border-primary-brown transition-all cursor-pointer"
+          >
+            <h3 className="text-xl font-semibold text-primary-brown mb-2">Products</h3>
+            <p className="text-primary-text text-sm">Browse and search products</p>
           </Link>
           <a 
             href={`${API_BASE_URL}/api-docs`} 

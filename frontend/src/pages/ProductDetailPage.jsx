@@ -37,8 +37,8 @@ function ProductDetailPage() {
     <article className="space-y-6 rounded-xl border-2 border-primary-accent bg-primary-light p-8 shadow-xl">
       <h1 className="text-4xl font-bold text-primary-brown">{product.title}</h1>
       <p className="text-xl">{product.price} zł</p>
-      <p>Marka: {product.brand.name}</p>
-      <ul aria-label="Tagi" className="flex gap-2">
+      <p>Brand: {product.brand.name}</p>
+      <ul aria-label="Tags" className="flex gap-2">
         {product.tags.map((tag) => (
           <li key={tag} className="rounded bg-primary-bg px-3 py-1">{tag}</li>
         ))}
@@ -46,7 +46,7 @@ function ProductDetailPage() {
       {product.id === 2 && (
         <section className="border-t border-primary-accent pt-5">
           <label htmlFor="practice-title" className="mb-2 block font-semibold">
-            Ćwiczenie: długość tytułu
+            Practice: title length
           </label>
           <input
             id="practice-title"
@@ -54,7 +54,7 @@ function ProductDetailPage() {
             onChange={(event) => setPracticeTitle(event.target.value)}
             className="w-full rounded border border-primary-accent bg-white px-3 py-2"
           />
-          <p aria-live="polite">Liczba znaków: <output>{practiceTitle.length}</output></p>
+          <p aria-live="polite">Character count: <output>{practiceTitle.length}</output></p>
         </section>
       )}
     </article>

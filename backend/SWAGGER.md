@@ -32,6 +32,11 @@ The same UI is also available at **http://localhost:5000/docs**.
 - **POST /api/roles** - Create a new role
 - **DELETE /api/roles/{id}** - Delete a role by ID
 
+### Products
+- **GET /api/products** - Ten product summaries (IDs 1–10); optional `string` and inclusive `price_to` filters
+- **GET /api/products/{id}** - Full product details; IDs 1–3 retain the original lesson data
+- **GET /api/training/http/error** - Isolated simulated 500 for training
+
 ## Using Swagger UI
 
 1. Start the backend server: `npm start` (from the backend directory)
