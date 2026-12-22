@@ -15,7 +15,7 @@ function ProductsPage() {
 
   const requestProducts = async (all = false) => {
     const params = new URLSearchParams();
-    if (!all && phrase) params.set('string', phrase);
+    if (!all && phrase) params.set('name', phrase);
     if (!all && priceLimit !== '') {
       const requestLimit = mode === 'Puzzle' && priceLimit === '80' ? '120' : priceLimit;
       params.set('price_to', requestLimit);

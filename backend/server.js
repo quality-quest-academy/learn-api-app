@@ -141,9 +141,10 @@ app.use('/api', apiLimiter);
  *     summary: List products
  *     parameters:
  *       - in: query
- *         name: string
+ *         name: name
  *         schema:
  *           type: string
+ *         description: Case-insensitive substring match against the product title
  *       - in: query
  *         name: price_to
  *         schema:
@@ -163,10 +164,10 @@ app.use('/api', apiLimiter);
  *                   title: { type: string }
  *                   price: { type: integer }
  *       400:
- *         description: Invalid price_to
+ *         description: price_to must be a number
  */
 app.get('/api/products', (req, res) => {
-  const { string: search = '', price_to: priceTo } = req.query;
+  const { name: search = '', price_to: priceTo } = req.query;
   let matches = products;
   if (typeof search === 'string' && search) {
     const phrase = search.toLocaleLowerCase();
@@ -176,7 +177,7 @@ app.get('/api/products', (req, res) => {
     const rawPrice = String(priceTo);
     const limit = Number(rawPrice);
     if (!rawPrice.trim() || !Number.isFinite(limit)) {
-      return res.status(400).json({ message: 'price_to musi być liczbą' });
+      return res.status(400).json({ message: 'price_to must be a number' });
     }
     matches = matches.filter(product => product.price <= limit);
   }

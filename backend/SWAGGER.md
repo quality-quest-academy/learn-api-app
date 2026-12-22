@@ -33,7 +33,7 @@ The same UI is also available at **http://localhost:5000/docs**.
 - **DELETE /api/roles/{id}** - Delete a role by ID
 
 ### Products
-- **GET /api/products** - Ten product summaries (IDs 1–10); optional `string` and inclusive `price_to` filters
+- **GET /api/products** - Ten product summaries (IDs 1–10); optional `name` (case-insensitive substring match against the title) and inclusive `price_to` filters. Invalid `price_to` values return HTTP 400 with `{"message":"price_to must be a number"}`.
 - **GET /api/products/{id}** - Full product details; IDs 1–3 retain the original lesson data
 - **GET /api/training/http/error** - Isolated simulated 500 for training
 

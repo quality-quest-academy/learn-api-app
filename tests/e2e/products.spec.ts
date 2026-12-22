@@ -17,22 +17,22 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
   expect(all.map((product: { id: number }) => product.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
   for (const [query, ids] of [
-    ['string=mysz&price_to=80', [1]],
-    ['string=MYSZ', [1, 2]],
-    ['string=przew', [1, 2]],
+    ['name=mysz&price_to=80', [1]],
+    ['name=MYSZ', [1, 2]],
+    ['name=przew', [1, 2]],
     ['price_to=80', [1, 3]],
-    ['string=mysz&price_to=98', [1]],
-    ['string=mysz&price_to=99', [1, 2]],
-    ['string=mysz&price_to=120', [1, 2]],
+    ['name=mysz&price_to=98', [1]],
+    ['name=mysz&price_to=99', [1, 2]],
+    ['name=mysz&price_to=120', [1, 2]],
   ] as const) {
     const response = await request.get(`${api}/api/products?${query}`);
     expect(response.status()).toBe(200);
     expect((await response.json()).map((item: { id: number }) => item.id)).toEqual(ids);
   }
 
-  const badPrice = await request.get(`${api}/api/products?string=mysz&price_to=abc`);
+  const badPrice = await request.get(`${api}/api/products?name=mysz&price_to=abc`);
   expect(badPrice.status()).toBe(400);
-  expect(await badPrice.json()).toEqual({ message: 'price_to musi być liczbą' });
+  expect(await badPrice.json()).toEqual({ message: 'price_to must be a number' });
 
   for (const product of [
     { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
@@ -66,7 +66,7 @@ test('catalog puzzle changes only the outgoing filter and shows API results', as
   );
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   const response = await puzzleResponse;
-  expect(response.url()).toContain('string=mysz');
+  expect(response.url()).toContain('name=mysz');
   const results = page.getByRole('region', { name: 'Product results' });
   await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
   await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toBeVisible();
@@ -151,6 +151,8 @@ test('product details, title counter, and OpenAPI are available locally', async 
   const specResponse = await request.get(`${api}/openapi.json`);
   expect(specResponse.status()).toBe(200);
   const spec = await specResponse.json();
+  expect(spec.paths['/api/products'].get.parameters.map((parameter: { name: string }) => parameter.name))
+    .toEqual(['name', 'price_to']);
   expect(spec.components.schemas.Product.required).toEqual(['id', 'title', 'price', 'tags', 'brand']);
   expect(spec.components.schemas.Product.properties.brand.required).toEqual(['name']);
   expect(spec.components.schemas.Product.properties.title.maxLength).toBe(60);
