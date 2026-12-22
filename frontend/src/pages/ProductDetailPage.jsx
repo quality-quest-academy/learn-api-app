@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import ProductImage from '../components/ProductImage';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
@@ -35,6 +36,7 @@ function ProductDetailPage() {
 
   return (
     <article className="space-y-6 rounded-xl border-2 border-primary-accent bg-primary-light p-8 shadow-xl">
+      <ProductImage product={product} size="detail" />
       <h1 className="text-4xl font-bold text-primary-brown">{product.title}</h1>
       <p className="text-xl">{product.price} zł</p>
       <p>Brand: {product.brand.name}</p>

@@ -161,6 +161,9 @@ test('product details, title counter, and OpenAPI are available locally', async 
 
   await page.goto('/products/2');
   await expect(page.getByRole('heading', { name: 'Mysz bezprzewodowa' })).toBeVisible();
+  const detailImage = page.getByRole('img', { name: 'Mysz bezprzewodowa', exact: true });
+  await expect.poll(() => detailImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
   await expect(page.getByText('99 zł')).toBeVisible();
   await expect(page.getByText('Brand: Fala')).toBeVisible();
   await expect(page.getByRole('list', { name: 'Tags' }).getByRole('listitem')).toHaveText([
@@ -201,4 +204,36 @@ test('product details, title counter, and OpenAPI are available locally', async 
     await expect(page.getByRole('cell', { name: status, exact: true }).first()).toBeVisible();
     await expect(responsePanel).toContainText(title);
   }
+});
+
+test('all local product thumbnails load on desktop and mobile', async ({ page, request }) => {
+  for (let id = 1; id <= 10; id += 1) {
+    const response = await request.get(`${frontend}/products/product-${id}.png`);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('image/png');
+  }
+
+  const thirdPartyRequests: string[] = [];
+  page.on('request', (requestEvent) => {
+    if (requestEvent.resourceType() === 'image' && !requestEvent.url().startsWith(frontend)) {
+      thirdPartyRequests.push(requestEvent.url());
+    }
+  });
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/products');
+  await page.getByRole('button', { name: 'Show All', exact: true }).click();
+  const results = page.getByRole('region', { name: 'Product results' });
+  const firstProduct = results.getByRole('link', { name: /Mysz przewodowa/ });
+  const catalogImage = firstProduct.getByRole('img', { name: 'Mysz przewodowa' });
+  await expect.poll(() => catalogImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  const firstBox = await firstProduct.boundingBox();
+  expect(firstBox?.width).toBeGreaterThan(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileBox = await firstProduct.boundingBox();
+  expect(mobileBox?.x).toBeGreaterThanOrEqual(0);
+  expect((mobileBox?.x || 0) + (mobileBox?.width || 0)).toBeLessThanOrEqual(391);
+  expect(thirdPartyRequests).toEqual([]);
 });

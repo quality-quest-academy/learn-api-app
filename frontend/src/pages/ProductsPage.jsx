@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ProductImage from '../components/ProductImage';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
@@ -102,8 +103,9 @@ function ProductsPage() {
           <Link
             key={product.id}
             to={`/products/${product.id}`}
-            className="rounded-xl border-2 border-primary-accent bg-primary-light p-6 shadow"
+            className="rounded-xl border-2 border-primary-accent bg-primary-light p-4 shadow"
           >
+            <ProductImage product={product} />
             <h2 className="text-xl font-bold text-primary-brown">{product.title}</h2>
             <p>{product.price} zł</p>
           </Link>
