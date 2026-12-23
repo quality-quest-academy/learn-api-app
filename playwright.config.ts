@@ -8,6 +8,12 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   outputDir: 'playwright-results',
+  webServer: {
+    command: 'node backend/server.js',
+    url: 'http://localhost:5000',
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
+  },
   use: {
     baseURL: process.env.BASE_URL || 'http://localhost:5173',
     browserName: 'chromium',
