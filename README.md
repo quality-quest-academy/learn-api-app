@@ -24,10 +24,16 @@ This starts both backend (port 5000) and frontend (port 5173).
 
 ### Frontend
 - **React 18** with modern hooks (useState, useEffect)
-- **React Router** for SPA navigation (Home, Users, Roles pages)
+- **React Router** for SPA navigation (Home, Users, Roles, Products pages)
 - **Tailwind CSS** for responsive, modern UI
 - **Vite** for fast development and building
 - **Form validation** with error handling
+- **Products catalog** with ten sample products, live API search, product detail pages and a title-length exercise
+
+The Products UI is in English; product names and tags remain in Polish.
+Use **Show All** to load the full catalog. **Mode** defaults to **Normal**.
+The existing **Puzzle** behavior is unchanged: a visible limit of 80 sends
+`price_to=120` in Puzzle mode only.
 
 ### Backend
 - **Express.js** RESTful API
@@ -44,7 +50,11 @@ This starts both backend (port 5000) and frontend (port 5173).
 
 The API includes **interactive Swagger documentation** for easy exploration and testing:
 
-**🌐 Swagger UI:** http://localhost:5000/api-docs
+- **Swagger UI:** http://localhost:5000/api-docs (also `/docs`)
+- **Raw OpenAPI:** http://localhost:5000/openapi.json (also `/api-docs.json`)
+- **Products preview:** http://localhost:5173/products
+- **Product detail:** http://localhost:5173/products/2
+- **Product-of-the-day redirect:** http://localhost:5173/product-of-the-day
 
 Features:
 - **Try It Out**: Test all endpoints directly from your browser
@@ -74,8 +84,9 @@ For more details, see [backend/SWAGGER.md](backend/SWAGGER.md)
 
 ## 🧪 End-to-end tests
 
-Install Chromium once with `npx playwright install chromium`, then run
-`npm run test:e2e`. By default, tests target `https://app.qualityquest.academy`.
+Install Chromium once with `npx playwright install chromium`, start the local app
+with `npm run dev`, then run `npm run test:e2e`. Tests default to the local Vite
+frontend at `http://localhost:5173`.
 
 Set `BASE_URL` to choose another frontend. API checks and role cleanup use the
 same origin unless `API_BASE_URL` is set. For the local development setup, start
@@ -107,7 +118,7 @@ learn-api-app/
 │   ├── src/
 │   │   ├── App.jsx        # Main app component with routing
 │   │   ├── components/    # Reusable components (Layout, Navbar)
-│   │   └── pages/         # Page components (Home, Users, Roles)
+│   │   └── pages/         # Page components (Home, Users, Roles, Products)
 │   ├── index.html
 │   ├── package.json       # Frontend dependencies
 │   └── vite.config.js     # Vite configuration

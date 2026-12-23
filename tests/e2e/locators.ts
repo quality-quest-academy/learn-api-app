@@ -10,9 +10,11 @@ export function navigationLocators(page: Page) {
     homeLink: header.getByRole('link', { name: 'Home', exact: true }),
     usersLink: header.getByRole('link', { name: 'Users', exact: true }),
     rolesLink: header.getByRole('link', { name: 'Roles', exact: true }),
+    productsLink: header.getByRole('link', { name: 'Products', exact: true }),
     welcomeHeading: page.getByRole('heading', { name: 'Welcome to Learn API App!' }),
     usersTile: page.getByRole('link', { name: /Users Manage and view user information/ }),
     rolesTile: page.getByRole('link', { name: /Roles Configure role assignments/ }),
+    productsTile: page.getByRole('link', { name: /Products Browse and search products/ }),
     apiTile: page.getByRole('link', { name: /API REST API documentation/ }),
   };
 }

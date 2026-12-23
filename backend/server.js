@@ -61,6 +61,21 @@ const swaggerOptions = {
             }
           }
         },
+        Product: {
+          type: 'object',
+          required: ['id', 'title', 'price', 'tags', 'brand'],
+          properties: {
+            id: { type: 'integer', minimum: 1 },
+            title: { type: 'string', minLength: 1, maxLength: 60 },
+            price: { type: 'integer', minimum: 0, description: 'Price in PLN' },
+            tags: { type: 'array', items: { type: 'string' } },
+            brand: {
+              type: 'object',
+              required: ['name'],
+              properties: { name: { type: 'string', minLength: 1 } }
+            }
+          }
+        },
         Error: {
           type: 'object',
           properties: {
@@ -89,12 +104,26 @@ let roles = [
   { id: 3, title: "Content Creator" }
 ];
 
+const products = [
+  { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
+  { id: 2, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
+  { id: 3, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } },
+  { id: 4, title: 'Monitor 24 cale', price: 649, tags: ['monitor', 'HDMI'], brand: { name: 'Koral' } },
+  { id: 5, title: 'Słuchawki nauszne', price: 149, tags: ['słuchawki', 'USB'], brand: { name: 'Fala' } },
+  { id: 6, title: 'Kamera internetowa', price: 199, tags: ['kamera', 'USB'], brand: { name: 'Koral' } },
+  { id: 7, title: 'Mikrofon USB', price: 249, tags: ['mikrofon', 'USB'], brand: { name: 'Fala' } },
+  { id: 8, title: 'Głośnik Bluetooth', price: 129, tags: ['głośnik', 'Bluetooth'], brand: { name: 'Fala' } },
+  { id: 9, title: 'Dysk zewnętrzny', price: 299, tags: ['dysk', 'USB'], brand: { name: 'Koral' } },
+  { id: 10, title: 'Hub USB', price: 89, tags: ['hub', 'USB'], brand: { name: 'Koral' } }
+];
+
 // Middleware
 app.use(express.json());
 app.use(cors());
 
 // Swagger UI
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.get(['/api-docs.json', '/openapi.json'], (req, res) => res.json(swaggerSpec));
+app.use(['/api-docs', '/docs'], swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Rate limiter for all /api routes: max 100 requests per 15 minutes per IP
 const apiLimiter = rateLimit({
@@ -104,6 +133,98 @@ const apiLimiter = rateLimit({
 });
 
 app.use('/api', apiLimiter);
+
+/**
+ * @swagger
+ * /api/products:
+ *   get:
+ *     summary: List products
+ *     parameters:
+ *       - in: query
+ *         name: name
+ *         schema:
+ *           type: string
+ *         description: Case-insensitive substring match against the product title
+ *       - in: query
+ *         name: price_to
+ *         schema:
+ *           type: number
+ *     responses:
+ *       200:
+ *         description: Product summaries
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 required: [id, title, price]
+ *                 properties:
+ *                   id: { type: integer }
+ *                   title: { type: string }
+ *                   price: { type: integer }
+ *       400:
+ *         description: price_to must be a number
+ */
+app.get('/api/products', (req, res) => {
+  const { name: search = '', price_to: priceTo } = req.query;
+  let matches = products;
+  if (typeof search === 'string' && search) {
+    const phrase = search.toLocaleLowerCase();
+    matches = matches.filter(product => product.title.toLocaleLowerCase().includes(phrase));
+  }
+  if (priceTo !== undefined) {
+    const rawPrice = String(priceTo);
+    const limit = Number(rawPrice);
+    if (!rawPrice.trim() || !Number.isFinite(limit)) {
+      return res.status(400).json({ message: 'price_to must be a number' });
+    }
+    matches = matches.filter(product => product.price <= limit);
+  }
+  res.json(matches.map(({ id, title, price }) => ({ id, title, price })));
+});
+
+/**
+ * @swagger
+ * /api/products/{id}:
+ *   get:
+ *     summary: Get a product by ID
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *     responses:
+ *       200:
+ *         description: Product details
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Product'
+ *       404:
+ *         description: Product not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               required: [message]
+ *               properties:
+ *                 message: { type: string, example: Product not found }
+ */
+app.get('/api/products/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const product = products.find(item => item.id === id);
+  if (!product) {
+    return res.status(404).json({ message: 'Product not found' });
+  }
+  res.json(product);
+});
+
+app.get('/api/training/http/error', (req, res) => {
+  res.status(500).json({ message: 'Simulated server error' });
+});
 
 /**
  * @swagger
@@ -415,6 +536,10 @@ app.delete('/api/roles/:id', (req, res) => {
 // Serve static frontend build
 const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist');
 app.use(express.static(frontendDistPath));
+
+app.get('/product-of-the-day', (req, res) => {
+  res.redirect(302, '/products/2');
+});
 
 // SPA fallback — must be after all API routes and Swagger
 // Regex excludes /api/* and /api-docs to avoid intercepting API/Swagger requests

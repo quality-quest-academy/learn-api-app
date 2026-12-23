@@ -8,6 +8,8 @@ When the backend server is running, you can access the interactive Swagger UI at
 
 **http://localhost:5000/api-docs**
 
+The same UI is also available at **http://localhost:5000/docs**.
+
 ## Features
 
 - **Interactive API Documentation**: Browse all available endpoints with detailed descriptions
@@ -30,6 +32,11 @@ When the backend server is running, you can access the interactive Swagger UI at
 - **POST /api/roles** - Create a new role
 - **DELETE /api/roles/{id}** - Delete a role by ID
 
+### Products
+- **GET /api/products** - Ten product summaries (IDs 1–10); optional `name` (case-insensitive substring match against the title) and inclusive `price_to` filters. Invalid `price_to` values return HTTP 400 with `{"message":"price_to must be a number"}`.
+- **GET /api/products/{id}** - Full product details; IDs 1–3 retain the original lesson data
+- **GET /api/training/http/error** - Isolated simulated 500 for training
+
 ## Using Swagger UI
 
 1. Start the backend server: `npm start` (from the backend directory)
@@ -45,6 +52,8 @@ When the backend server is running, you can access the interactive Swagger UI at
 The OpenAPI 3.0 specification is automatically generated from JSDoc comments in the code. To view the raw JSON specification, visit:
 
 **http://localhost:5000/api-docs.json**
+
+The raw document is also available at **http://localhost:5000/openapi.json**.
 
 ## Modifying Documentation
 

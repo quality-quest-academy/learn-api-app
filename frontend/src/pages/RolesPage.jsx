@@ -24,24 +24,27 @@ function RolesPage() {
     return () => clearTimeout(timer);
   }, [successMessage]);
 
-  // Fetch roles on component mount
+  // Fetch roles on component mount without synchronously updating state in the effect.
   useEffect(() => {
-    fetchRoles();
-  }, []);
+    let active = true;
+    fetch(apiUrl('/api/roles'))
+      .then((response) => response.json())
+      .then((data) => {
+        if (!active) return;
+        setRoles(data);
+        setError('');
+      })
+      .catch(() => {
+        if (active) setError('Failed to fetch roles');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  const fetchRoles = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(apiUrl('/api/roles'));
-      const data = await response.json();
-      setRoles(data);
-      setError('');
-    } catch (err) {
-      setError('Failed to fetch roles');
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -71,7 +74,7 @@ function RolesPage() {
         setRoles([...roles, newRole]);
         setSuccessMessage(`Role "${newRole.title}" created successfully.`);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to create role');
     }
   };
@@ -90,7 +93,7 @@ function RolesPage() {
       } else {
         setError('Failed to delete role');
       }
-    } catch (err) {
+    } catch {
       setError('Failed to delete role');
     }
   };
