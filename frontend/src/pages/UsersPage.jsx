@@ -1,9 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? 'http://localhost:5000' : '');
-const apiUrl = (path) => `${API_BASE_URL}${path}`;
+import { apiUrl, apiFetch } from '../api';
 
 function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -33,7 +29,7 @@ function UsersPage() {
     setSuccessMessage('');
 
     try {
-      const response = await fetch(apiUrl('/api/users'), {
+      const response = await apiFetch(apiUrl('/api/users'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -66,8 +62,8 @@ function UsersPage() {
     const loadUsersAndRoles = async () => {
       try {
         const [usersResponse, rolesResponse] = await Promise.all([
-          fetch(apiUrl('/api/users')),
-          fetch(apiUrl('/api/roles')),
+          apiFetch(apiUrl('/api/users')),
+          apiFetch(apiUrl('/api/roles')),
         ]);
 
         const [usersData, rolesData] = await Promise.all([

@@ -1,9 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? 'http://localhost:5000' : '');
-const apiUrl = (path) => `${API_BASE_URL}${path}`;
+import { apiUrl, apiFetch } from '../api';
 
 function RolesPage() {
   const [roles, setRoles] = useState([]);
@@ -27,7 +23,7 @@ function RolesPage() {
   // Fetch roles on component mount without synchronously updating state in the effect.
   useEffect(() => {
     let active = true;
-    fetch(apiUrl('/api/roles'))
+    apiFetch(apiUrl('/api/roles'))
       .then((response) => response.json())
       .then((data) => {
         if (!active) return;
@@ -52,7 +48,7 @@ function RolesPage() {
     setSuccessMessage('');
 
     try {
-      const response = await fetch(apiUrl('/api/roles'), {
+      const response = await apiFetch(apiUrl('/api/roles'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -81,7 +77,7 @@ function RolesPage() {
 
   const handleDelete = async (id, roleTitle) => {
     try {
-      const response = await fetch(apiUrl(`/api/roles/${id}`), {
+      const response = await apiFetch(apiUrl(`/api/roles/${id}`), {
         method: 'DELETE',
       });
 

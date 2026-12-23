@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ProductImage from '../components/ProductImage';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? 'http://localhost:5000' : '');
+import { apiUrl, apiFetch } from '../api';
 
 function ProductDetailPage() {
   const { id } = useParams();
@@ -14,7 +11,7 @@ function ProductDetailPage() {
 
   useEffect(() => {
     let active = true;
-    fetch(`${API_BASE_URL}/api/products/${id}`)
+    apiFetch(apiUrl(`/api/products/${id}`))
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Product not found');
