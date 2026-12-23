@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProductImage from '../components/ProductImage';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? 'http://localhost:5000' : '');
+import { apiUrl, apiFetch } from '../api';
 
 function ProductsPage() {
   const [phrase, setPhrase] = useState('');
@@ -23,7 +20,7 @@ function ProductsPage() {
 
     try {
       const query = params.toString();
-      const response = await fetch(`${API_BASE_URL}/api/products${query ? `?${query}` : ''}`);
+      const response = await apiFetch(apiUrl(`/api/products${query ? `?${query}` : ''}`));
       const data = await response.json();
       if (!response.ok) {
         setError(response.status === 400 ? 'Price limit must be a number' : data.message || 'Request failed');
