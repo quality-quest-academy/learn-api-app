@@ -1,0 +1,11 @@
+meta {
+  name: Delete Role by ID
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/roles/{{roleId}}
+  body: none
+  auth: none
+}
