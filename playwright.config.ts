@@ -9,8 +9,8 @@ export default defineConfig({
   reporter: 'list',
   outputDir: 'playwright-results',
   webServer: {
-    command: 'node backend/server.js',
-    url: 'http://localhost:5000',
+    command: 'npm run dev',
+    url: 'http://localhost:5173',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },
