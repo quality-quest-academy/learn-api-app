@@ -38,7 +38,7 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
     { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
     { id: 2, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
     { id: 3, title: 'Klawiatura', price: 79, tags: ['klawiatura', 'USB'], brand: { name: 'Koral' } },
-    { id: 10, title: 'Hub USB', price: 89, tags: ['hub', 'USB'], brand: { name: 'Koral' } },
+    { id: 10, title: 'Hub USB', price: 139, tags: ['hub', 'USB'], brand: { name: 'Koral' } },
   ]) {
     const response = await request.get(`${api}/api/products/${product.id}`);
     expect(response.status()).toBe(200);
