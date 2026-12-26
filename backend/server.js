@@ -114,7 +114,7 @@ const products = [
   { id: 7, title: 'Mikrofon USB', price: 249, tags: ['mikrofon', 'USB'], brand: { name: 'Fala' } },
   { id: 8, title: 'Głośnik Bluetooth', price: 129, tags: ['głośnik', 'Bluetooth'], brand: { name: 'Fala' } },
   { id: 9, title: 'Dysk zewnętrzny', price: 299, tags: ['dysk', 'USB'], brand: { name: 'Koral' } },
-  { id: 10, title: 'Hub USB', price: 89, tags: ['hub', 'USB'], brand: { name: 'Koral' } }
+  { id: 10, title: 'Hub USB', price: 139, tags: ['hub', 'USB'], brand: { name: 'Koral' } }
 ];
 
 // Middleware
