@@ -20,6 +20,9 @@ npm run dev
 
 This starts both backend (port 5000) and frontend (port 5173).
 
+To serve the built frontend and API together, run `npm run build`, then
+`npm start` and open http://localhost:5000.
+
 ## 📋 Features
 
 ### Frontend
@@ -31,19 +34,7 @@ This starts both backend (port 5000) and frontend (port 5173).
 - **Products catalog** with ten sample products, live API search, product detail pages and a title-length exercise
 
 The Products UI is in English; product names and tags remain in Polish.
-Use **Show All** to load the full catalog. The QualityQuest search exercises
-compare the visible fields with the actual Fetch/XHR request and response.
-
-### Local QualityQuest recording
-
-Run `npm run build`, then `npm start` and open
-`http://127.0.0.1:5000/products`, `/users` or `/roles`. This serves the build
-and API together. `npm run dev` runs the same API with Vite.
-
-Use a separate local process per participant. Users and roles are in-memory
-labels shared by tabs, not accounts or access controls. Delete only the ID from
-your own POST response. Restart the local backend to reset the seed data, ID
-counters and request budget. Reload the page after a reset.
+Use **Show All** to load the full catalog.
 
 ### Backend
 - **Express.js** RESTful API

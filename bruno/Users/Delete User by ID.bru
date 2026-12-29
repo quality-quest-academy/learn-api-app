@@ -9,3 +9,13 @@ delete {
   body: none
   auth: none
 }
+
+script:post-response {
+  if (res.getStatus() === 204) {
+    bru.deleteVar("createdUserId");
+  }
+}
+
+assert {
+  res.status: eq 204
+}
