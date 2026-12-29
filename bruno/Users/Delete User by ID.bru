@@ -1,0 +1,11 @@
+meta {
+  name: Delete User by ID
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/users/{{createdUserId}}
+  body: none
+  auth: none
+}

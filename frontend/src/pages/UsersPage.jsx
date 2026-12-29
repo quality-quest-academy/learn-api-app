@@ -49,11 +49,27 @@ function UsersPage() {
         setName('');
         setRole('');
         // Append new user to the list
-        setUsers([...users, newUser]);
+        setUsers(current => [...current, newUser]);
         setSuccessMessage(`User "${newUser.name}" created successfully.`);
       }
     } catch {
       setError('Failed to create user');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    setError('');
+    setSuccessMessage('');
+    try {
+      const response = await apiFetch(apiUrl(`/api/users/${id}`), { method: 'DELETE' });
+      if (response.status !== 204) {
+        setError('Failed to delete user');
+        return;
+      }
+      setUsers(current => current.filter(user => user.id !== id));
+      setSuccessMessage(`User #${id} deleted successfully.`);
+    } catch {
+      setError('Failed to delete user');
     }
   };
 
@@ -72,8 +88,9 @@ function UsersPage() {
         ]);
 
         setUsers(usersData);
-        setRoles(rolesData);
-        setRole((currentRole) => currentRole || rolesData[0]?.title || '');
+        const assignable = rolesData.filter(item => item.title.trim());
+        setRoles(assignable);
+        setRole((currentRole) => currentRole || assignable[0]?.title || '');
         setError('');
       } catch {
         setError('Failed to fetch users and roles');
@@ -197,6 +214,9 @@ function UsersPage() {
                   <th className="px-6 py-4 text-left text-sm font-bold text-primary-light uppercase tracking-wider">
                     Role
                   </th>
+                  <th className="px-6 py-4 text-left text-sm font-bold text-primary-light uppercase tracking-wider">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y-2 divide-primary-accent">
@@ -213,6 +233,17 @@ function UsersPage() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-primary-text">
                       {user.role}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      {user.id !== 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(user.id)}
+                          className="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-5 rounded-lg"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

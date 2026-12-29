@@ -26,6 +26,7 @@ The same UI is also available at **http://localhost:5000/docs**.
 - **GET /api/users** - Get all users
 - **GET /api/user/{id}** - Get a user by ID
 - **POST /api/users** - Create a new user
+- **DELETE /api/users/{id}** - Delete a user (204 with an empty body; ID 1 is protected)
 
 ### Roles
 - **GET /api/roles** - Get all roles

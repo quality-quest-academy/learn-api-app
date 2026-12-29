@@ -1,51 +1,73 @@
 import { randomUUID } from 'node:crypto';
-import type { APIRequestContext } from '@playwright/test';
-import { expect, test as base } from './fixtures';
-import { rolesLocators } from './locators';
+import { expect, test, waitForApi } from '../fixtures';
+import { rolesLocators, usersLocators } from './locators';
 
-type Role = { id: number; title: string };
+for (const scenario of [
+  { name: 'Roles UI: creates and deletes a named role', attempts: 1, title: `Smoke role ${randomUUID()}` },
+  { name: 'intentional_training_bug_L09A_role UI: blank titles should fail, but three spaces are saved', attempts: 2, title: '   ' },
+]) {
+  test(scenario.name, async ({ page, writes }) => {
+    const { title } = scenario;
+    const roles = rolesLocators(page);
+    await page.goto('/roles');
+    await expect(roles.table).toBeVisible();
+    for (let attempt = 0; attempt < scenario.attempts; attempt++) {
+      await roles.titleInput.fill(title);
+      const created = waitForApi(page, 'POST', '/api/roles');
+      await roles.createButton.click();
+      const response = await created;
+      const id = await writes.track('roles', response);
+      expect(response.request().postDataJSON()).toEqual({ title });
+      expect(await response.json()).toEqual({ id, title });
+      await expect(roles.status).toHaveText(`Role "${title}" created successfully. ID: ${id}`);
+      await expect(roles.row(id)).toBeVisible();
 
-async function getRoles(api: APIRequestContext): Promise<Role[]> {
-  const response = await api.get('/api/roles');
-  await expect(response).toBeOK();
-  return response.json();
+      const read = waitForApi(page, 'GET', '/api/roles');
+      await page.reload();
+      const list = await read;
+      expect(list.status()).toBe(200);
+      expect(await list.json()).toContainEqual({ id, title });
+      const row = roles.row(id);
+      await expect(row).toBeVisible();
+      expect(await row.getByRole('cell').nth(1).textContent()).toBe(title);
+
+      if (!title.trim()) {
+        await page.goto('/users');
+        const users = usersLocators(page);
+        await expect(users.roleSelect).toBeEnabled();
+        await expect(users.roleSelect).not.toHaveValue(title);
+        await expect(users.availableRoles).not.toHaveCount(0);
+        expect(await users.availableRoles.allTextContents()).not.toContain(title);
+        await page.goto('/roles');
+      }
+
+      const deleted = waitForApi(page, 'DELETE', `/api/roles/${id}`);
+      await roles.deleteButton(id).click();
+      const deletion = await deleted;
+      expect(deletion.status()).toBe(200);
+      expect((await deletion.json()).role).toEqual({ id, title });
+      await expect(row).toHaveCount(0);
+      const after = waitForApi(page, 'GET', '/api/roles');
+      await page.reload();
+      const updated = await after;
+      expect(updated.status()).toBe(200);
+      expect(await updated.json()).not.toContainEqual(expect.objectContaining({ id }));
+      writes.removed('roles', id);
+    }
+  });
 }
 
-const test = base.extend<{ createdRoleTitle: string }>({
-  createdRoleTitle: async ({ api }, use) => {
-    const title = `Smoke role ${randomUUID()}`;
-    await use(title);
-
-    // Remove the test role even if a UI assertion fails before the delete step.
-    const roles = await getRoles(api);
-    const createdRole = roles.find((role) => role.title === title);
-    if (createdRole) {
-      const deleteResponse = await api.delete(`/api/roles/${createdRole.id}`);
-      await expect(deleteResponse).toBeOK();
-    }
-  },
-});
-
-test('creates and deletes a role', async ({ page, api, createdRoleTitle }) => {
+test('Roles UI: empty and single-space titles reach validation and show 400 errors', async ({ page, writes }) => {
   const roles = rolesLocators(page);
-
   await page.goto('/roles');
   await expect(roles.table).toBeVisible();
-  await roles.titleInput.fill(createdRoleTitle);
-  await roles.createButton.click();
-
-  await expect(roles.status).toContainText(
-    `Role "${createdRoleTitle}" created successfully.`,
-  );
-  const roleRow = roles.row(createdRoleTitle);
-  await expect(roleRow).toBeVisible();
-  expect(await getRoles(api)).toContainEqual(
-    expect.objectContaining({ title: createdRoleTitle }),
-  );
-
-  await roles.deleteButton(createdRoleTitle).click();
-  await expect(roleRow).toHaveCount(0);
-  expect(await getRoles(api)).not.toContainEqual(
-    expect.objectContaining({ title: createdRoleTitle }),
-  );
+  for (const title of ['', ' ']) {
+    await roles.titleInput.fill(title);
+    const pending = waitForApi(page, 'POST', '/api/roles');
+    await roles.createButton.click();
+    const response = await pending;
+    await writes.expectRejected('roles', response);
+    expect(response.request().postDataJSON()).toEqual({ title });
+    await expect(page.getByRole('alert')).toHaveText('Missing required fields: title is required');
+  }
 });

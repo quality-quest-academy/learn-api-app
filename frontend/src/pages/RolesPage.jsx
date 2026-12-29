@@ -53,6 +53,7 @@ function RolesPage() {
         headers: {
           'Content-Type': 'application/json',
         },
+        // QualityQuest L9A: send the raw title; the course API validates whitespace.
         body: JSON.stringify({ title }),
       });
 
@@ -67,8 +68,8 @@ function RolesPage() {
         // Clear form fields
         setTitle('');
         // Append new role to the list
-        setRoles([...roles, newRole]);
-        setSuccessMessage(`Role "${newRole.title}" created successfully.`);
+        setRoles(current => [...current, newRole]);
+        setSuccessMessage(`Role "${newRole.title}" created successfully. ID: ${newRole.id}`);
       }
     } catch {
       setError('Failed to create role');
@@ -83,9 +84,9 @@ function RolesPage() {
 
       if (response.ok) {
         // Remove the deleted role from state
-        setRoles(roles.filter(role => role.id !== id));
+        setRoles(current => current.filter(role => role.id !== id));
         setError('');
-        setSuccessMessage(`Role "${roleTitle}" deleted successfully.`);
+        setSuccessMessage(`Role "${roleTitle}" deleted successfully. ID: ${id}`);
       } else {
         setError('Failed to delete role');
       }
@@ -121,7 +122,7 @@ function RolesPage() {
         
         {/* Error Alert */}
         {error && (
-          <div className="bg-red-100 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded mb-6 shadow">
+          <div role="alert" className="bg-red-100 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded mb-6 shadow">
             <p className="font-medium">{error}</p>
           </div>
         )}

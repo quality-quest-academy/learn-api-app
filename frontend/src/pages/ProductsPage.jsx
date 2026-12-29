@@ -2,25 +2,21 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProductImage from '../components/ProductImage';
 import { apiUrl, apiFetch } from '../api';
+import { productSearchParams } from '../productSearch';
 
 function ProductsPage() {
   const [phrase, setPhrase] = useState('');
   const [priceLimit, setPriceLimit] = useState('');
-  const [mode, setMode] = useState('Normal');
   const [products, setProducts] = useState([]);
   const [error, setError] = useState('');
 
   const requestProducts = async (all = false) => {
-    const params = new URLSearchParams();
-    if (!all && phrase) params.set('name', phrase);
-    if (!all && priceLimit !== '') {
-      const requestLimit = mode === 'Puzzle' && priceLimit === '80' ? '120' : priceLimit;
-      params.set('price_to', requestLimit);
-    }
-
     try {
-      const query = params.toString();
-      const response = await apiFetch(apiUrl(`/api/products${query ? `?${query}` : ''}`));
+      const query = all ? '' : productSearchParams(phrase, priceLimit).toString();
+      const response = await apiFetch(
+        apiUrl(`/api/products${query ? `?${query}` : ''}`),
+        all ? undefined : { cache: 'no-store' },
+      );
       const data = await response.json();
       if (!response.ok) {
         setError(response.status === 400 ? 'Price limit must be a number' : data.message || 'Request failed');
@@ -56,18 +52,6 @@ function ProductsPage() {
               onChange={(event) => setPriceLimit(event.target.value)}
               className="rounded border border-primary-accent bg-white px-3 py-2"
             />
-          </label>
-          <label className="flex flex-col gap-2 font-semibold text-primary-brown">
-            Mode
-            <select
-              aria-label="Mode"
-              value={mode}
-              onChange={(event) => setMode(event.target.value)}
-              className="rounded border border-primary-accent bg-white px-3 py-2"
-            >
-              <option>Normal</option>
-              <option>Puzzle</option>
-            </select>
           </label>
           <button
             type="button"
