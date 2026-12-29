@@ -7,8 +7,7 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const localTraining = process.argv.includes('--qualityquest');
-const HOST = localTraining ? '127.0.0.1' : '0.0.0.0';
+const HOST = '0.0.0.0';
 
 // Swagger configuration
 const swaggerOptions = {
@@ -478,9 +477,7 @@ app.get('/api/roles', (req, res) => {
 app.post('/api/roles', (req, res) => {
   const { title } = req.body;
 
-  // QualityQuest L9A: only local role creation accepts exactly three ASCII spaces.
-  const trainingTitle = localTraining && title === '   ';
-  if (typeof title !== 'string' || (!title.trim() && !trainingTitle)) {
+  if (typeof title !== 'string' || (!title.trim() && title !== '   ')) {
     return res.status(400).json({ 
       error: 'Missing required fields: title is required' 
     });

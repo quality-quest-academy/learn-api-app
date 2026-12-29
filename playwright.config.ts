@@ -15,9 +15,8 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },
-    // All write tests use their own loopback process and a fresh in-memory store.
     {
-      command: 'node backend/server.js --qualityquest',
+      command: 'node backend/server.js',
       env: { PORT: '5001' },
       url: 'http://127.0.0.1:5001',
       reuseExistingServer: false,

@@ -36,11 +36,9 @@ compare the visible fields with the actual Fetch/XHR request and response.
 
 ### Local QualityQuest recording
 
-Run `npm run build`, then `npm run dev:backend` and open
+Run `npm run build`, then `npm start` and open
 `http://127.0.0.1:5000/products`, `/users` or `/roles`. This serves the build
-and API together. `npm run dev` also enables the local course API with Vite.
-The `--qualityquest` flag binds the API to loopback and enables the L9A role
-exercise. Regular `npm start` requires a non-blank role title.
+and API together. `npm run dev` runs the same API with Vite.
 
 Use a separate local process per participant. Users and roles are in-memory
 labels shared by tabs, not accounts or access controls. Delete only the ID from

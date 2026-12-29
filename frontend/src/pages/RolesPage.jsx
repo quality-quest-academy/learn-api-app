@@ -53,7 +53,6 @@ function RolesPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        // QualityQuest L9A: send the raw title; the course API validates whitespace.
         body: JSON.stringify({ title }),
       });
 
