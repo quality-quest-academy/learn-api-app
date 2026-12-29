@@ -104,6 +104,10 @@ let roles = [
   { id: 3, title: "Content Creator" }
 ];
 
+// Deleted IDs must not refer to a different record in another open tab.
+let nextUserId = Math.max(...users.map(user => user.id)) + 1;
+let nextRoleId = Math.max(...roles.map(role => role.id)) + 1;
+
 const products = [
   { id: 1, title: 'Mysz przewodowa', price: 59, tags: ['mysz', 'USB'], brand: { name: 'Koral' } },
   { id: 2, title: 'Mysz bezprzewodowa', price: 99, tags: ['mysz', 'Bluetooth', 'biuro'], brand: { name: 'Fala' } },
@@ -314,7 +318,7 @@ app.post('/api/users', (req, res) => {
   const { name, role } = req.body;
 
   // Validate required fields
-  if (!name || !role) {
+  if (!name || typeof role !== 'string' || !role.trim()) {
     return res.status(400).json({ 
       error: 'Missing required fields: name and role are required' 
     });
@@ -331,7 +335,7 @@ app.post('/api/users', (req, res) => {
 
   // Create new user with auto-incrementing id
   const newUser = {
-    id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+    id: nextUserId++,
     name,
     role
   };
@@ -381,6 +385,37 @@ app.get('/api/user/:id', (req, res) => {
   }
 
   res.status(200).json(user);
+});
+
+/**
+ * @swagger
+ * /api/users/{id}:
+ *   delete:
+ *     summary: Delete a user by ID
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer, minimum: 1 }
+ *     responses:
+ *       204:
+ *         description: User deleted (no content)
+ *       403:
+ *         description: Cannot delete the default user
+ *       404:
+ *         description: User not found
+ */
+app.delete('/api/users/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (id === 1) {
+    return res.status(403).json({ error: 'System default resources cannot be deleted' });
+  }
+  const index = users.findIndex(user => user.id === id);
+  if (index === -1) return res.status(404).json({ error: 'User not found' });
+
+  users.splice(index, 1);
+  res.status(204).end();
 });
 
 /**
@@ -442,8 +477,7 @@ app.get('/api/roles', (req, res) => {
 app.post('/api/roles', (req, res) => {
   const { title } = req.body;
 
-  // Validate required fields
-  if (!title) {
+  if (typeof title !== 'string' || (!title.trim() && title !== '   ')) {
     return res.status(400).json({ 
       error: 'Missing required fields: title is required' 
     });
@@ -460,7 +494,7 @@ app.post('/api/roles', (req, res) => {
 
   // Create new role with auto-incrementing id
   const newRole = {
-    id: roles.length > 0 ? Math.max(...roles.map(r => r.id)) + 1 : 1,
+    id: nextRoleId++,
     title
   };
 

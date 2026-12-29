@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-const frontend = process.env.BASE_URL || 'http://localhost:5173';
+const frontend = process.env.BASE_URL || 'http://localhost:5000';
 const api = process.env.API_BASE_URL || 'http://localhost:5000';
 
 test('product API filters, details, errors, and recovery', async ({ request }) => {
@@ -18,6 +18,9 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
 
   for (const [query, ids] of [
     ['name=mysz&price_to=80', [1]],
+    ['name=mysz&price_to=81', [1]],
+    ['name=mysz&price_to=18', []],
+    ['name=klawiatura', [3]],
     ['name=MYSZ', [1, 2]],
     ['name=przew', [1, 2]],
     ['price_to=80', [1, 3]],
@@ -55,76 +58,101 @@ test('product API filters, details, errors, and recovery', async ({ request }) =
   expect((await request.get(`${api}/api/products/1`)).status()).toBe(200);
 });
 
-test('catalog puzzle changes only the outgoing filter and shows API results', async ({ page }) => {
+type Product = { id: number; title: string; price: number };
+const catalogIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+async function checkResults(page: Page, params: Record<string, string>, ids: number[], button = 'Search') {
+  const pending = page.waitForResponse(response =>
+    response.request().method() === 'GET' && new URL(response.url()).pathname === '/api/products');
+  await page.getByRole('button', { name: button, exact: true }).click();
+  const response = await pending;
+  expect(response.status()).toBe(200);
+  const url = new URL(response.url());
+  expect(url.origin).toBe(new URL(api).origin);
+  expect(url.searchParams.size).toBe(Object.keys(params).length);
+  expect(Object.fromEntries(url.searchParams)).toEqual(params);
+  const products: Product[] = await response.json();
+  expect(products.map(item => item.id)).toEqual(ids);
+  const links = page.getByRole('region', { name: 'Product results' }).getByRole('link');
+  await expect(links).toHaveCount(ids.length);
+  for (const { id, title, price } of products) {
+    const link = links.filter({ hasText: title });
+    await expect(link).toHaveAttribute('href', `/products/${id}`);
+    await expect(link.getByText(`${price} zł`, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  return { products, response };
+}
+
+test('intentional_training_bug_L08_price: 81 should keep mouse #1, but sends 18 and clears results', async ({ page }) => {
+  await page.goto('/products?mode=Puzzle');
+  const phrase = page.getByLabel('Search phrase');
+  const price = page.getByLabel('Price up to (PLN)');
+  await phrase.fill('mysz');
+  await expect(page.getByLabel('Mode')).toHaveCount(0);
+  for (const [input, sent, ids] of [
+    ['80', '80', [1]], ['81', '18', []], ['82', '82', [1]],
+  ] as const) {
+    await price.fill(input);
+    const { products } = await checkResults(page, { name: 'mysz', price_to: sent }, [...ids]);
+    expect(products).toEqual(ids.length ? [{ id: 1, title: 'Mysz przewodowa', price: 59 }] : []);
+    await expect(phrase).toHaveValue('mysz');
+    await expect(price).toHaveValue(input);
+  }
+});
+
+test('intentional_training_bug_L08_phrase: klawiatura should find only #3, but omits name even after Show All', async ({ page }) => {
+  await page.goto('/products');
+  const phrase = page.getByLabel('Search phrase');
+  const price = page.getByLabel('Price up to (PLN)');
+  await phrase.fill('mysz');
+  await price.fill('80');
+  await checkResults(page, { name: 'mysz', price_to: '80' }, [1]);
+  await price.fill('81');
+  await checkResults(page, { name: 'mysz', price_to: '18' }, []);
+  await expect(price).toHaveValue('81');
+  await price.clear();
+  await phrase.fill('klawiatura');
+  const unfiltered = await checkResults(page, {}, catalogIds);
+  await expect(phrase).toHaveValue('klawiatura');
+  await expect(price).toHaveValue('');
+  for (const name of ['klaw', 'Klawiatura']) {
+    await phrase.fill(name);
+    await checkResults(page, { name }, [3]);
+  }
+  await phrase.fill('klawiatura');
+  await price.fill('80');
+  await checkResults(page, { price_to: '80' }, [1, 3]);
+  await expect(phrase).toHaveValue('klawiatura');
+  await expect(price).toHaveValue('80');
+  await price.fill('81');
+  const direct = await page.request.get(`${api}/api/products?price_to=18`);
+  expect(direct.status()).toBe(200);
+  const combined = await checkResults(page, { price_to: '18' }, []);
+  expect(combined.products).toEqual(await direct.json());
+  await expect(phrase).toHaveValue('klawiatura');
+  await expect(price).toHaveValue('81');
+  const all = await checkResults(page, {}, catalogIds, 'Show All');
+  expect(all.products).toEqual(unfiltered.products);
+  await price.clear();
+  // The server's request budget must decrease on each identical Search, even with a warm cache.
+  let remaining = Number(all.response.headers()['x-ratelimit-remaining']);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { response, products } = await checkResults(page, {}, catalogIds);
+    expect(products).toEqual(all.products);
+    expect(await response.request().headerValue('if-none-match')).toBeNull();
+    const current = Number(response.headers()['x-ratelimit-remaining']);
+    expect(current).toBeLessThan(remaining);
+    remaining = current;
+  }
+});
+
+test('mouse price limit is inclusive and ordinary prices are sent unchanged', async ({ page }) => {
   await page.goto('/products');
   await page.getByLabel('Search phrase').fill('mysz');
-  await page.getByLabel('Price up to (PLN)').fill('80');
-  await page.getByLabel('Mode').selectOption({ label: 'Puzzle' });
-
-  const puzzleResponse = page.waitForResponse((response) =>
-    response.url().includes('price_to=120') && response.status() === 200,
-  );
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  const response = await puzzleResponse;
-  expect(response.url()).toContain('name=mysz');
-  const results = page.getByRole('region', { name: 'Product results' });
-  await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
-  await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toBeVisible();
-  await expect(page.getByLabel('Price up to (PLN)')).toHaveValue('80');
-
-  const repeatedSearch = page.waitForResponse((response) =>
-    response.url().includes('price_to=120') && response.status() === 200,
-  );
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await repeatedSearch;
-
-  await page.getByLabel('Mode').selectOption({ label: 'Normal' });
-  const regularResponse = page.waitForResponse((res) =>
-    res.url().includes('price_to=80') && res.status() === 200,
-  );
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await regularResponse;
-  await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
-  await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toHaveCount(0);
-
-  await page.getByLabel('Mode').selectOption({ label: 'Puzzle' });
-  await page.reload();
-  await expect(page.getByLabel('Mode')).toHaveValue('Normal');
-  await page.getByLabel('Mode').selectOption({ label: 'Normal' });
-  await page.getByLabel('Search phrase').fill('');
-  await page.getByLabel('Price up to (PLN)').fill('');
-  const allProductsResponse = page.waitForResponse((response) =>
-    response.url().endsWith('/api/products') && response.status() === 200,
-  );
-  await page.getByRole('button', { name: 'Show All' }).click();
-  expect((await allProductsResponse).url()).toBe(`${api}/api/products`);
-  await expect(results.getByRole('link')).toHaveCount(10);
-  await expect(results.getByRole('link', { name: /Hub USB/ })).toHaveAttribute('href', '/products/10');
-  await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toBeVisible();
-  await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toBeVisible();
-  await expect(results.getByRole('link', { name: /Klawiatura/ })).toBeVisible();
-  await expect(results.getByRole('link', { name: /Mysz przewodowa/ })).toHaveAttribute('href', '/products/1');
-  await expect(results.getByRole('link', { name: /Mysz bezprzewodowa/ })).toHaveAttribute('href', '/products/2');
-  await expect(results.getByRole('link', { name: /Klawiatura/ })).toHaveAttribute('href', '/products/3');
-
-  for (const scenario of [
-    { mode: 'Puzzle', price: '98', ids: ['1'] },
-    { mode: 'Normal', price: '99', ids: ['1', '2'] },
-    { mode: 'Normal', price: '120', ids: ['1', '2'] },
-  ]) {
-    await page.getByLabel('Search phrase').fill('mysz');
-    await page.getByLabel('Price up to (PLN)').fill(scenario.price);
-    await page.getByLabel('Mode').selectOption({ label: scenario.mode });
-    const sentPrice = scenario.mode === 'Puzzle' && scenario.price === '80' ? '120' : scenario.price;
-    const matchingResponse = page.waitForResponse((res) =>
-      res.url().includes(`price_to=${sentPrice}`) && res.status() === 200,
-    );
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await matchingResponse;
-    await expect(results.getByRole('link')).toHaveCount(scenario.ids.length);
-    for (const id of scenario.ids) {
-      await expect(results.getByRole('link', { name: id === '1' ? /Mysz przewodowa/ : /Mysz bezprzewodowa/ })).toBeVisible();
-    }
+  for (const price of ['98', '99', '120']) {
+    await page.getByLabel('Price up to (PLN)').fill(price);
+    await checkResults(page, { name: 'mysz', price_to: price }, price === '98' ? [1] : [1, 2]);
   }
 });
 

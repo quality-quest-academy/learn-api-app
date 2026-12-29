@@ -26,9 +26,9 @@ export function rolesLocators(page: Page) {
     titleInput: page.getByLabel('Title', { exact: true }),
     createButton: page.getByRole('button', { name: 'Create Role', exact: true }),
     status: page.getByRole('status'),
-    row: (title: string) => rowWithCell(page, title),
-    deleteButton: (title: string) =>
-      rowWithCell(page, title).getByRole('button', { name: 'Delete', exact: true }),
+    row: (id: number) => rowWithCell(page, String(id)),
+    deleteButton: (id: number) =>
+      rowWithCell(page, String(id)).getByRole('button', { name: 'Delete', exact: true }),
   };
 }
 
@@ -43,6 +43,8 @@ export function usersLocators(page: Page) {
     createButton: page.getByRole('button', { name: 'Create User', exact: true }),
     status: page.getByRole('status'),
     row: (name: string) => rowWithCell(page, name),
+    deleteButton: (id: number) =>
+      rowWithCell(page, String(id)).getByRole('button', { name: 'Delete', exact: true }),
     roleCell: (name: string, title: string) =>
       rowWithCell(page, name).getByRole('cell', { name: title, exact: true }),
   };

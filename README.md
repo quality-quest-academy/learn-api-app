@@ -20,6 +20,9 @@ npm run dev
 
 This starts both backend (port 5000) and frontend (port 5173).
 
+To serve the built frontend and API together, run `npm run build`, then
+`npm start` and open http://localhost:5000.
+
 ## 📋 Features
 
 ### Frontend
@@ -31,9 +34,7 @@ This starts both backend (port 5000) and frontend (port 5173).
 - **Products catalog** with ten sample products, live API search, product detail pages and a title-length exercise
 
 The Products UI is in English; product names and tags remain in Polish.
-Use **Show All** to load the full catalog. **Mode** defaults to **Normal**.
-The existing **Puzzle** behavior is unchanged: a visible limit of 80 sends
-`price_to=120` in Puzzle mode only.
+Use **Show All** to load the full catalog.
 
 ### Backend
 - **Express.js** RESTful API
@@ -75,8 +76,8 @@ For more details, see [backend/SWAGGER.md](backend/SWAGGER.md)
 - Error handling implemented for all network requests
 
 ### Backend Validation ✅
-- All endpoints return explicit HTTP status codes (200, 201, 400, 403, 404)
-- All responses use `application/json` content-type
+- User creation returns 201; successful user deletion returns 204 with no body
+- Role deletion returns 200 with the deleted role in JSON
 - Input validation on all POST endpoints
 - Memory protection with automatic cleanup (max 20 items per resource)
 
@@ -84,25 +85,21 @@ For more details, see [backend/SWAGGER.md](backend/SWAGGER.md)
 
 ## 🧪 End-to-end tests
 
-Install Chromium once with `npx playwright install chromium`, start the local app
-with `npm run dev`, then run `npm run test:e2e`. Tests default to the local Vite
-frontend at `http://localhost:5173`.
-
-Set `BASE_URL` to choose another frontend. API checks and role cleanup use the
-same origin unless `API_BASE_URL` is set. For the local development setup, start
-the app with `npm run dev`, then run in PowerShell:
+Install Chromium once with `npx playwright install chromium`. From the root:
 
 ```powershell
-$env:BASE_URL = 'http://localhost:5173'
-$env:API_BASE_URL = 'http://localhost:5000'
+npm run build
+npm --prefix frontend run lint
+npm run typecheck
 npm run test:e2e
 ```
 
-`API_BASE_URL` configures test-side API requests only; frontend API configuration
-is unchanged. For a backend serving the frontend build, set `BASE_URL` to the
-backend URL and leave `API_BASE_URL` unset.
-
-Tests create real data. Roles are cleaned up after each role test; users remain.
+Playwright runs the unit, API and browser tests. Build with the default relative
+API URL (leave `VITE_API_BASE_URL` unset). Read-only checks default to
+`http://localhost:5000` (`BASE_URL` for the frontend, `API_BASE_URL` for API
+checks). User and role writes always use a fresh local training process at
+`http://127.0.0.1:5001` and clean up records by the IDs returned by POST.
+Leave port 5001 free; stop other local servers before repeated full runs.
 Selectors live in `tests/e2e/locators.ts` as locator-only functions, without page objects.
 
 ---

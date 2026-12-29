@@ -9,6 +9,7 @@
     "build": "npm --prefix frontend install && npm --prefix frontend run build",
     "start": "node backend/server.js",
     "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
     "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install"
   },
   "keywords": [],
@@ -16,6 +17,8 @@
   "license": "ISC",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "concurrently": "^10.0.3"
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.0.3",
+    "typescript": "5.9"
   }
 }
